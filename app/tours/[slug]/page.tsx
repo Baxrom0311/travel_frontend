@@ -11,14 +11,17 @@ import { ReviewsSection } from '@/components/reviews-section';
 import { useI18n } from '@/lib/i18n-context';
 import { getSection } from '@/lib/translations';
 import { getTourBySlug } from '@/lib/api-client';
-import { formatPrice } from '@/lib/i18n-helpers';
 import { Tour } from '@/lib/types';
 import { Clock, Users, MapPin, Star, ArrowLeft, CheckCircle2, XCircle, Mountain, Globe } from 'lucide-react';
+import { useCurrency } from '@/hooks/use-currency';
+import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
 
 export default function TourDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const router = useRouter();
   const { language } = useI18n();
+  const { formatPrice } = useCurrency();
+  const { add: addRecentlyViewed } = useRecentlyViewed();
   const [tour, setTour] = useState<Tour | null>(null);
   const [loading, setLoading] = useState(true);
   const tc = getSection('common', language);
@@ -30,6 +33,7 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
       const data = await getTourBySlug(slug, language);
       if (!data) { router.push('/tours'); return; }
       setTour(data);
+      addRecentlyViewed({ id: data.id, type: 'tour', name: data.title, image: data.cover_image_url || undefined, href: `/tours/${data.slug}` });
       setLoading(false);
     })();
   }, [slug, language, router]);
@@ -150,7 +154,7 @@ export default function TourDetailPage({ params }: { params: Promise<{ slug: str
             <div className="glass-strong rounded-2xl p-6 sticky top-24 space-y-4">
               <div>
                 <div className="text-3xl font-bold text-primary">{formatPrice(tour.price)}</div>
-                <div className="text-sm text-muted-foreground">/ kishi</div>
+                <div className="text-sm text-muted-foreground">/ {tc.per_person}</div>
               </div>
               {tour.meeting_point && (
                 <div className="text-sm border-t border-border/50 pt-4">

@@ -8,6 +8,7 @@ import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
 import { SearchBar } from '@/components/search-bar';
 import { useI18n } from '@/lib/i18n-context';
+import { getSection } from '@/lib/translations';
 import { globalSearch } from '@/lib/api-client';
 import { FALLBACK_IMAGES } from '@/lib/constants';
 import { SearchResults } from '@/lib/types';
@@ -18,6 +19,7 @@ function SearchContent() {
   const searchParams = useSearchParams();
   const q = searchParams.get('q') || '';
   const { language } = useI18n();
+  const tc = getSection('common', language);
   const [results, setResults] = useState<SearchResults | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -175,7 +177,7 @@ function SearchContent() {
 
               {results.counts.hotels + results.counts.attractions + results.counts.events + results.counts.news + results.counts.restaurants + results.counts.tours === 0 && (
                 <div className="text-center py-12 glass rounded-2xl">
-                  <p className="text-muted-foreground">No results found for "{q}"</p>
+                  <p className="text-muted-foreground">{tc.no_results}: &quot;{q}&quot;</p>
                 </div>
               )}
             </div>

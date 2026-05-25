@@ -18,6 +18,8 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Lightbox } from '@/components/lightbox';
 import { ShareButtons } from '@/components/share-buttons';
 import { useGeolocation } from '@/hooks/use-geolocation';
+import { useCurrency } from '@/hooks/use-currency';
+import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
 import { useModalScroll } from '@/hooks/use-modal-scroll';
 import { JsonLd, touristAttractionSchema, breadcrumbSchema } from '@/components/structured-data';
 import dynamic from 'next/dynamic';
@@ -36,8 +38,11 @@ export default function AttractionDetailPage({ params }: { params: Promise<{ id:
   const [routeOpen, setRouteOpen] = useState(false);
   useModalScroll(routeOpen);
   const { coords: userCoords, status: geoStatus, request: requestGeo } = useGeolocation();
+  const { formatPrice } = useCurrency();
+  const { add: addRecentlyViewed } = useRecentlyViewed();
 
   const t = getSection('khiva', language);
+  const td = getSection('detail', language);
   const tc = getSection('common', language);
 
   useEffect(() => {
@@ -52,6 +57,7 @@ export default function AttractionDetailPage({ params }: { params: Promise<{ id:
       if (!attr) { router.push('/khiva'); return; }
       setAttraction(attr);
       setRelated(rel);
+      addRecentlyViewed({ id: attr.id, type: 'attraction', name: attr.name, image: attr.images?.[0]?.image_url || undefined, href: `/khiva/${attr.id}` });
       setLoading(false);
     })();
   }, [id, language, router]);
@@ -175,7 +181,7 @@ export default function AttractionDetailPage({ params }: { params: Promise<{ id:
                 {attraction.entrance_fee !== undefined && attraction.entrance_fee > 0 && (
                   <div className="flex items-center gap-3 text-foreground">
                     <Ticket size={16} className="text-primary shrink-0" />
-                    <span>{new Intl.NumberFormat('uz-UZ').format(attraction.entrance_fee)} UZS</span>
+                    <span>{formatPrice(attraction.entrance_fee)}</span>
                   </div>
                 )}
                 {attraction.entrance_fee === 0 && (
@@ -192,7 +198,7 @@ export default function AttractionDetailPage({ params }: { params: Promise<{ id:
                 }}
                 className="mt-4 w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
               >
-                <Navigation size={16} strokeWidth={2.5} /> Yo'nalish ko'rsatish
+                <Navigation size={16} strokeWidth={2.5} /> {td.route}
               </button>
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${attraction.latitude},${attraction.longitude}`}
@@ -260,7 +266,7 @@ export default function AttractionDetailPage({ params }: { params: Promise<{ id:
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h2 className="font-serif text-xl font-bold">{attraction.name}</h2>
-                <p className="text-xs text-muted-foreground">Yo'nalish xaritasi</p>
+                <p className="text-xs text-muted-foreground">{td.route_map}</p>
               </div>
               <button
                 onClick={() => setRouteOpen(false)}
@@ -275,7 +281,7 @@ export default function AttractionDetailPage({ params }: { params: Promise<{ id:
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center">
                     <div className="w-12 h-12 mx-auto mb-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-                    <p className="text-sm text-muted-foreground">Joylashuvingiz aniqlanmoqda...</p>
+                    <p className="text-sm text-muted-foreground">{td.location_loading}</p>
                   </div>
                 </div>
               )}
@@ -283,12 +289,12 @@ export default function AttractionDetailPage({ params }: { params: Promise<{ id:
                 <div className="absolute inset-0 flex items-center justify-center p-4">
                   <div className="text-center max-w-md glass rounded-xl p-6">
                     <MapPin size={32} className="text-red-500 mx-auto mb-3" strokeWidth={2.5} />
-                    <h3 className="font-semibold mb-2">Joylashuv ruxsati kerak</h3>
+                    <h3 className="font-semibold mb-2">{td.location_denied_title}</h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Yo'nalish uchun brauzer'da joylashuvni yoqing
+                      {td.location_denied_msg}
                     </p>
                     <button onClick={() => requestGeo()} className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold">
-                      Qayta urinish
+                      {td.retry}
                     </button>
                   </div>
                 </div>

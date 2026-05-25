@@ -11,6 +11,7 @@ import { ReviewsSection } from '@/components/reviews-section';
 import { PriceRange } from '@/components/price-range';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { useModalScroll } from '@/hooks/use-modal-scroll';
+import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
 import dynamic from 'next/dynamic';
 
 const RouteMap = dynamic(() => import('@/components/route-map').then((m) => m.RouteMap), { ssr: false });
@@ -29,9 +30,11 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
   const [activeImg, setActiveImg] = useState(0);
   const [routeOpen, setRouteOpen] = useState(false);
   useModalScroll(routeOpen);
+  const { add: addRecentlyViewed } = useRecentlyViewed();
   const { coords: userCoords, status: geoStatus, request: requestGeo } = useGeolocation();
   const tc = getSection('common', language);
   const tr = getSection('restaurants', language);
+  const td = getSection('detail', language);
 
   useEffect(() => {
     (async () => {
@@ -41,6 +44,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
       const data = await getRestaurantById(numId, language);
       if (!data) { router.push('/restaurants'); return; }
       setRestaurant(data);
+      addRecentlyViewed({ id: data.id, type: 'restaurant', name: data.name, image: data.cover_image || undefined, href: `/restaurants/${data.id}` });
       setLoading(false);
     })();
   }, [id, language, router]);
@@ -109,7 +113,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
             <div className="glass rounded-2xl p-6">
               <h1 className="font-serif text-4xl font-bold mb-3">{restaurant.name}</h1>
               <div className="flex flex-wrap gap-2 mb-4">
-                {restaurant.cuisines.map(c => (
+                {(restaurant.cuisines || []).map(c => (
                   <span key={c.id} className="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full font-semibold">
                     {c.icon} {c.name}
                   </span>
@@ -122,11 +126,11 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
             </div>
 
             <div className="glass rounded-2xl p-6">
-              <h2 className="font-serif text-2xl font-bold mb-4">Xususiyatlar</h2>
+              <h2 className="font-serif text-2xl font-bold mb-4">{td.features}</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {restaurant.has_wifi && <div className="flex items-center gap-2 p-3 bg-secondary/50 rounded-lg"><Wifi size={18} className="text-primary" /><span className="text-sm">{tr.wifi}</span></div>}
                 {restaurant.has_parking && <div className="flex items-center gap-2 p-3 bg-secondary/50 rounded-lg"><Car size={18} className="text-primary" /><span className="text-sm">{tr.parking}</span></div>}
-                {restaurant.has_outdoor_seating && <div className="flex items-center gap-2 p-3 bg-secondary/50 rounded-lg"><span className="text-xl">☀️</span><span className="text-sm">Tashqi</span></div>}
+                {restaurant.has_outdoor_seating && <div className="flex items-center gap-2 p-3 bg-secondary/50 rounded-lg"><span className="text-xl">☀️</span><span className="text-sm">{td.outdoor}</span></div>}
                 {restaurant.is_halal && <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg text-green-700"><span className="font-bold text-xs">HALAL</span></div>}
                 {restaurant.is_vegetarian_friendly && <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg text-green-700"><Leaf size={18} /><span className="text-sm">{tr.vegetarian}</span></div>}
               </div>
@@ -168,7 +172,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
                 }}
                 className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
               >
-                <Navigation size={16} strokeWidth={2.5} /> Yo'nalish ko'rsatish
+                <Navigation size={16} strokeWidth={2.5} /> {td.route}
               </button>
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${restaurant.latitude},${restaurant.longitude}`}
@@ -197,7 +201,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h2 className="font-serif text-xl font-bold">{restaurant.name}</h2>
-                <p className="text-xs text-muted-foreground">Yo'nalish xaritasi</p>
+                <p className="text-xs text-muted-foreground">{td.route_map}</p>
               </div>
               <button
                 onClick={() => setRouteOpen(false)}
@@ -212,7 +216,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center">
                     <div className="w-12 h-12 mx-auto mb-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-                    <p className="text-sm text-muted-foreground">Joylashuvingiz aniqlanmoqda...</p>
+                    <p className="text-sm text-muted-foreground">{td.location_loading}</p>
                   </div>
                 </div>
               )}
@@ -220,12 +224,12 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
                 <div className="absolute inset-0 flex items-center justify-center p-4">
                   <div className="text-center max-w-md glass rounded-xl p-6">
                     <MapPin size={32} className="text-red-500 mx-auto mb-3" strokeWidth={2.5} />
-                    <h3 className="font-semibold mb-2">Joylashuv ruxsati kerak</h3>
+                    <h3 className="font-semibold mb-2">{td.location_denied_title}</h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Brauzer'da joylashuvni yoqing
+                      {td.location_denied_msg}
                     </p>
                     <button onClick={() => requestGeo()} className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold">
-                      Qayta urinish
+                      {td.retry}
                     </button>
                   </div>
                 </div>

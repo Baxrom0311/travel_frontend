@@ -8,6 +8,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Navigation, Loader2, AlertCircle, X, MapPin, ArrowRight } from 'lucide-react';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { useModalScroll } from '@/hooks/use-modal-scroll';
+import { useI18n } from '@/lib/i18n-context';
+import { getSection } from '@/lib/translations';
 import { sortByDistance, formatDistance, estimateTravelTime, LatLng } from '@/lib/geo';
 
 const RouteMap = dynamic(() => import('@/components/route-map').then((m) => m.RouteMap), {
@@ -34,8 +36,11 @@ interface Props {
   className?: string;
 }
 
-export function NearestPlaces({ items, label = "Eng yaqin joylar", max = 5, className = '' }: Props) {
+export function NearestPlaces({ items, label, max = 5, className = '' }: Props) {
   const { coords, status, error, request, reset } = useGeolocation();
+  const { language } = useI18n();
+  const td = getSection('detail', language);
+  const tc = getSection('common', language);
   const [open, setOpen] = useState(false);
   useModalScroll(open);
   const [selectedRoute, setSelectedRoute] = useState<NearestItem | null>(null);
@@ -103,22 +108,22 @@ export function NearestPlaces({ items, label = "Eng yaqin joylar", max = 5, clas
               {status === 'loading' && (
                 <div className="text-center py-12">
                   <Loader2 className="animate-spin text-primary mx-auto mb-3" size={32} />
-                  <p className="text-sm text-muted-foreground">Joylashuv aniqlanmoqda...</p>
+                  <p className="text-sm text-muted-foreground">{td.location_loading}</p>
                 </div>
               )}
 
               {status === 'denied' && (
                 <div className="text-center py-12 glass rounded-xl">
                   <AlertCircle className="text-red-500 mx-auto mb-3" size={32} strokeWidth={2.5} />
-                  <h3 className="font-semibold mb-2">Joylashuv ruxsati rad etildi</h3>
+                  <h3 className="font-semibold mb-2">{td.location_denied_title}</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Brauzer sozlamalarida joylashuv ruxsatini yoqing
+                    {td.location_denied_msg}
                   </p>
                   <button
                     onClick={() => { reset(); request(); }}
                     className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold"
                   >
-                    Qayta urinish
+                    {td.retry}
                   </button>
                 </div>
               )}
@@ -143,7 +148,7 @@ export function NearestPlaces({ items, label = "Eng yaqin joylar", max = 5, clas
                   {/* Map */}
                   <div className="md:col-span-2 h-[500px] relative">
                     <RouteMap
-                      start={{ ...coords, label: 'Siz' }}
+                      start={{ ...coords, label: td.you_label }}
                       end={{
                         latitude: selectedRoute.latitude,
                         longitude: selectedRoute.longitude,

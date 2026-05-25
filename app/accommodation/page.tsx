@@ -9,7 +9,6 @@ import { useI18n } from '@/lib/i18n-context';
 import { getSection } from '@/lib/translations';
 import { getHotels, getHotelOptions } from '@/lib/api-client';
 import { FALLBACK_IMAGES } from '@/lib/constants';
-import { formatPrice } from '@/lib/i18n-helpers';
 import { CityEnum, Hotel, HotelOptions } from '@/lib/types';
 import { Search, MapPin, Star, ArrowRight } from 'lucide-react';
 import { FavoriteButton } from '@/components/favorite-button';
@@ -18,6 +17,8 @@ import { TiltCard } from '@/components/tilt-card';
 import { NearestPlaces, NearestItem } from '@/components/nearest-places';
 import { CompareButton } from '@/components/compare-button';
 import { AddToTripButton } from '@/components/add-to-trip-button';
+import { PriceDisplay } from '@/components/price-display';
+import { useCurrency } from '@/hooks/use-currency';
 import dynamic from 'next/dynamic';
 
 const SplitMapView = dynamic(() => import('@/components/split-map-view').then((m) => m.SplitMapView), {
@@ -27,15 +28,18 @@ const SplitMapView = dynamic(() => import('@/components/split-map-view').then((m
 
 export default function AccommodationPage() {
   const { language } = useI18n();
+  const { formatPrice } = useCurrency();
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [options, setOptions] = useState<HotelOptions | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [city, setCity] = useState<CityEnum | 'all'>('all');
   const [stars, setStars] = useState<number | 'all'>('all');
+  const [sortBy, setSortBy] = useState<'default' | 'price_low' | 'price_high' | 'rating' | 'name_az'>('default');
 
   const t = getSection('accommodation', language);
   const tc = getSection('common', language);
+  const ts = getSection('sort', language);
 
   useEffect(() => {
     (async () => {
@@ -55,6 +59,16 @@ export default function AccommodationPage() {
     if (city !== 'all' && h.city !== city) return false;
     if (stars !== 'all' && h.stars !== stars) return false;
     return true;
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    switch (sortBy) {
+      case 'price_low': return a.price_per_night - b.price_per_night;
+      case 'price_high': return b.price_per_night - a.price_per_night;
+      case 'rating': return (b.rating || 0) - (a.rating || 0);
+      case 'name_az': return a.name.localeCompare(b.name);
+      default: return 0;
+    }
   });
 
   return (
@@ -82,10 +96,10 @@ export default function AccommodationPage() {
         <div className="glass rounded-2xl p-6 mb-8 -mt-24 relative z-10">
           <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
             <p className="text-sm text-muted-foreground">
-              {filtered.length} ta mehmonxona topildi
+              {sorted.length} {t.found_count}
             </p>
             <NearestPlaces
-              label="Eng yaqin mehmonxona"
+              label={t.nearest}
               items={hotels.map((h) => ({
                 id: h.id,
                 name: h.name,
@@ -97,7 +111,7 @@ export default function AccommodationPage() {
               }))}
             />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
@@ -128,6 +142,17 @@ export default function AccommodationPage() {
                 <option key={s} value={s}>{s} ★</option>
               ))}
             </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              className="h-12 px-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
+            >
+              <option value="default">{ts.label}: {ts.default}</option>
+              <option value="price_low">{ts.price_low}</option>
+              <option value="price_high">{ts.price_high}</option>
+              <option value="rating">{ts.rating}</option>
+              <option value="name_az">{ts.name_az}</option>
+            </select>
           </div>
         </div>
 
@@ -144,7 +169,7 @@ export default function AccommodationPage() {
               </div>
             ) : (
               <Stagger className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filtered.map((h) => (
+                {sorted.map((h) => (
                   <StaggerItem key={h.id}>
                     <div className="glass-card rounded-2xl overflow-hidden group relative">
                   <div className="absolute top-3 right-3 z-10 flex items-center gap-1">
@@ -208,9 +233,9 @@ export default function AccommodationPage() {
 
           {/* MAP */}
           <div className="order-2 lg:sticky lg:top-20 lg:self-start h-[500px] lg:h-[calc(100vh-120px)]">
-            {!loading && filtered.length > 0 && (
+            {!loading && sorted.length > 0 && (
               <SplitMapView
-                items={filtered.map((h) => ({
+                items={sorted.map((h) => ({
                   id: h.id,
                   name: h.name,
                   latitude: h.latitude,

@@ -2,6 +2,8 @@
 
 import { GitCompare, Check } from 'lucide-react';
 import { useCompare } from '@/hooks/use-compare';
+import { useI18n } from '@/lib/i18n-context';
+import { getSection } from '@/lib/translations';
 import { toast } from 'sonner';
 
 interface Props {
@@ -12,6 +14,8 @@ interface Props {
 
 export function CompareButton({ id, size = 'md', className = '' }: Props) {
   const { has, toggle, mounted } = useCompare();
+  const { language } = useI18n();
+  const t = getSection('compare', language);
 
   if (!mounted) return null;
 
@@ -24,9 +28,9 @@ export function CompareButton({ id, size = 'md', className = '' }: Props) {
     e.stopPropagation();
     const result = toggle(id);
     if (result === 'limit') {
-      toast.error('Eng ko\'pi 3 ta mehmonxona taqqoslash mumkin');
+      toast.error(t.max_toast);
     } else if (result === 'added') {
-      toast.success('Taqqoslashga qo\'shildi');
+      toast.success(t.added_toast);
     }
   };
 
@@ -34,7 +38,7 @@ export function CompareButton({ id, size = 'md', className = '' }: Props) {
     <button
       type="button"
       onClick={handleClick}
-      aria-label={active ? 'Taqqoslashdan olib tashlash' : 'Taqqoslashga qo\'shish'}
+      aria-label={active ? t.remove || 'Remove from compare' : t.add || 'Add to compare'}
       className={`${paddings[size]} rounded-full transition-all ${
         active
           ? 'bg-primary text-primary-foreground'

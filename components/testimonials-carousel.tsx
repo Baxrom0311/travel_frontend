@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Quote, Star, ChevronLeft, ChevronRight, User } from 'lucide-react';
 import { ScrollReveal } from '@/components/scroll-reveal';
+import { useI18n } from '@/lib/i18n-context';
 
 export interface Testimonial {
   id: number;
@@ -24,6 +25,13 @@ interface Props {
 export function TestimonialsCarousel({ testimonials, autoplay = true, interval = 6000 }: Props) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(0);
+  const { language } = useI18n();
+
+  const labels = {
+    uz: { badge: 'Sayyohlar fikri', title: 'Mehmonlar', highlight: 'nima deydi' },
+    en: { badge: 'Traveler reviews', title: 'What guests', highlight: 'say' },
+    ru: { badge: 'Отзывы туристов', title: 'Что говорят', highlight: 'гости' },
+  }[language];
 
   useEffect(() => {
     if (!autoplay || testimonials.length <= 1) return;
@@ -61,11 +69,11 @@ export function TestimonialsCarousel({ testimonials, autoplay = true, interval =
           <div className="inline-flex items-center gap-2 glass px-4 py-1.5 rounded-full mb-4">
             <Quote size={12} className="text-primary" strokeWidth={2.5} />
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Sayyohlar fikri
+              {labels.badge}
             </span>
           </div>
           <h2 className="font-serif text-4xl md:text-5xl font-bold">
-            Mehmonlar <span className="gradient-text">nima deydi</span>
+            {labels.title} <span className="gradient-text">{labels.highlight}</span>
           </h2>
         </ScrollReveal>
 

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MessageCircle, X, Send, Bot, User } from 'lucide-react';
 import { useSounds } from '@/hooks/use-sounds';
+import { useI18n } from '@/lib/i18n-context';
 
 interface Message {
   id: number;
@@ -25,31 +26,38 @@ const BOT_RESPONSES: Record<string, string> = {
   price: "Prices: Ichan-Kala tickets 150K UZS, hotels 200K-700K UZS, tours 180K-3.5M UZS",
 };
 
-const DEFAULT_SUGGESTIONS = [
-  'Mehmonxonalar',
-  'Viza kerak?',
-  'Narxlar qanday?',
-  'Qachon borish yaxshi?',
-];
+const DEFAULT_SUGGESTIONS: Record<string, string[]> = {
+  uz: ['Mehmonxonalar', 'Viza kerak?', 'Narxlar qanday?', 'Qachon borish yaxshi?'],
+  en: ['Hotels', 'Visa needed?', 'Prices?', 'Best time to visit?'],
+  ru: ['Отели', 'Нужна виза?', 'Цены?', 'Когда лучше ехать?'],
+};
 
 function getTime() {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-function botReply(text: string): string {
+function botReply(text: string, language: string): string {
   const lower = text.toLowerCase();
   for (const [key, response] of Object.entries(BOT_RESPONSES)) {
     if (lower.includes(key)) return response;
   }
-  return "Ajoyib savol! Batafsil javob uchun /contact sahifasi orqali bog'laning yoki telefon: +998 61 226 56 56";
+  return CHAT_UI[language]?.fallback || CHAT_UI.uz.fallback;
 }
+
+const CHAT_UI: Record<string, { placeholder: string; greeting: string; online: string; fallback: string }> = {
+  uz: { placeholder: 'Xabar yozing...', greeting: "Salom! Visit Khorezm'ga xush kelibsiz! 🏛️ Qanday yordam bera olaman?", online: 'Online', fallback: "Ajoyib savol! Batafsil javob uchun /contact sahifasi orqali bog'laning yoki telefon: +998 61 226 56 56" },
+  en: { placeholder: 'Type a message...', greeting: 'Hello! Welcome to Visit Khorezm! 🏛️ How can I help you?', online: 'Online', fallback: 'Great question! For more details, visit /contact or call: +998 61 226 56 56' },
+  ru: { placeholder: 'Напишите сообщение...', greeting: 'Привет! Добро пожаловать в Visit Khorezm! 🏛️ Чем могу помочь?', online: 'Онлайн', fallback: 'Отличный вопрос! Подробнее на /contact или звоните: +998 61 226 56 56' },
+};
 
 export function LiveChat() {
   const [open, setOpen] = useState(false);
+  const { language } = useI18n();
+  const ui = CHAT_UI[language] || CHAT_UI.uz;
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
-      text: "Salom! Visit Khorezm'ga xush kelibsiz! 🏛️ Qanday yordam bera olaman?",
+      text: ui.greeting,
       sender: 'bot',
       time: getTime(),
     },
@@ -88,7 +96,7 @@ export function LiveChat() {
     setTimeout(() => {
       const reply: Message = {
         id: Date.now() + 1,
-        text: botReply(text),
+        text: botReply(text, language) || ui.fallback,
         sender: 'bot',
         time: getTime(),
       };
@@ -167,7 +175,7 @@ export function LiveChat() {
                 <div className="font-semibold">Visit Khorezm Assistant</div>
                 <div className="text-xs opacity-90 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
-                  Online
+                  {ui.online}
                 </div>
               </div>
               <button onClick={() => setOpen(false)} className="p-1 hover:bg-white/10 rounded-full transition-colors">
@@ -232,7 +240,7 @@ export function LiveChat() {
             {/* Suggestions */}
             {messages.length <= 1 && (
               <div className="px-4 pb-2 flex gap-2 flex-wrap">
-                {DEFAULT_SUGGESTIONS.map((s) => (
+                {(DEFAULT_SUGGESTIONS[language] || DEFAULT_SUGGESTIONS.uz).map((s) => (
                   <button
                     key={s}
                     onClick={() => send(s)}
@@ -250,7 +258,7 @@ export function LiveChat() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Xabar yozing..."
+                placeholder={ui.placeholder}
                 className="flex-1 h-10 px-3 rounded-full bg-secondary border-0 text-sm outline-none focus:ring-2 focus:ring-primary/30"
               />
               <button

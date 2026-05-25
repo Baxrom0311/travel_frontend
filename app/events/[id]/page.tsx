@@ -12,11 +12,13 @@ import { getEventById } from '@/lib/api-client';
 import { FALLBACK_IMAGES } from '@/lib/constants';
 import { Event } from '@/lib/types';
 import { Calendar, MapPin, Clock, ArrowLeft, Ticket } from 'lucide-react';
+import { useCurrency } from '@/hooks/use-currency';
 
 export default function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const { language } = useI18n();
+  const { formatPrice } = useCurrency();
   const [event, setEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
   const t = getSection('events', language);
@@ -100,7 +102,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                 <Ticket className="text-primary" />
                 <div>
                   <div className="text-xs text-muted-foreground">{t.paid}</div>
-                  <div className="text-xl font-bold text-primary">{new Intl.NumberFormat('uz-UZ').format(event.price)} UZS</div>
+                  <div className="text-xl font-bold text-primary">{formatPrice(event.price)}</div>
                 </div>
               </div>
             )}

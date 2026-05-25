@@ -12,9 +12,11 @@ import { FALLBACK_IMAGES } from '@/lib/constants';
 import { Event } from '@/lib/types';
 import { Calendar, MapPin, ArrowRight, Clock } from 'lucide-react';
 import { Stagger, StaggerItem, HoverCard } from '@/components/motion';
+import { useCurrency } from '@/hooks/use-currency';
 
 export default function EventsPage() {
   const { language } = useI18n();
+  const { formatPrice } = useCurrency();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'upcoming'>('all');
@@ -85,7 +87,7 @@ export default function EventsPage() {
                           <p className="flex items-center gap-2"><MapPin size={12} className="text-primary" />{e.location}</p>
                         </div>
                         <div className="mt-3 pt-3 border-t border-border/50 flex justify-between items-center">
-                          {!e.is_free && e.price > 0 && <span className="text-primary font-bold text-sm">{new Intl.NumberFormat('uz-UZ').format(e.price)} UZS</span>}
+                          {!e.is_free && e.price > 0 && <span className="text-primary font-bold text-sm">{formatPrice(e.price)}</span>}
                           <span className="text-primary font-semibold text-xs group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 ml-auto">
                             {tc.details} <ArrowRight size={12} strokeWidth={2.5} />
                           </span>

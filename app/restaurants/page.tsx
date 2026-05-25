@@ -31,9 +31,11 @@ export default function RestaurantsPage() {
   const [cuisine, setCuisine] = useState<string>('all');
   const [priceRange, setPriceRange] = useState<string>('all');
   const [halalOnly, setHalalOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<'default' | 'rating' | 'name_az'>('default');
 
   const t = getSection('restaurants', language);
   const tc = getSection('common', language);
+  const ts = getSection('sort', language);
 
   useEffect(() => {
     (async () => {
@@ -56,6 +58,14 @@ export default function RestaurantsPage() {
     return true;
   });
 
+  const sorted = [...filtered].sort((a, b) => {
+    switch (sortBy) {
+      case 'rating': return (b.rating || 0) - (a.rating || 0);
+      case 'name_az': return a.name.localeCompare(b.name);
+      default: return 0;
+    }
+  });
+
   return (
     <div className="min-h-screen">
       <Navbar />
@@ -74,10 +84,20 @@ export default function RestaurantsPage() {
         <div className="glass rounded-2xl p-6 mb-8 -mt-24 relative z-10">
           <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
             <p className="text-sm text-muted-foreground">
-              {filtered.length} ta restoran topildi
+              {sorted.length} {t.found_count}
             </p>
-            <NearestPlaces
-              label="Eng yaqin restoran"
+            <div className="flex items-center gap-3">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                className="h-9 px-3 rounded-lg bg-card text-foreground border border-border text-sm"
+              >
+                <option value="default">{ts.label}: {ts.default}</option>
+                <option value="rating">{ts.rating}</option>
+                <option value="name_az">{ts.name_az}</option>
+              </select>
+              <NearestPlaces
+              label={t.nearest}
               items={restaurants.map((r) => ({
                 id: r.id,
                 name: r.name,
@@ -88,6 +108,7 @@ export default function RestaurantsPage() {
                 subtitle: `${r.city_label} · ${r.price_range} · ⭐ ${r.rating}`,
               }))}
             />
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <select value={city} onChange={(e) => setCity(e.target.value)} className="h-12 px-4 rounded-xl bg-card text-foreground border border-border focus:border-primary outline-none text-sm">
@@ -115,14 +136,14 @@ export default function RestaurantsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[1,2,3,4].map(i => <div key={i} className="h-96 glass-card rounded-2xl animate-pulse" />)}
               </div>
-            ) : filtered.length === 0 ? (
+            ) : sorted.length === 0 ? (
               <div className="text-center py-20 glass rounded-2xl">
                 <Utensils className="mx-auto mb-4 text-muted-foreground" size={48} />
                 <p className="text-muted-foreground">{t.no_restaurants}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filtered.map((r) => (
+                {sorted.map((r) => (
                   <div key={r.id} className="glass-card rounded-2xl overflow-hidden group relative">
                   <div className="absolute top-3 right-3 z-10 flex items-center gap-1">
                     <AddToTripButton
@@ -164,7 +185,7 @@ export default function RestaurantsPage() {
                         <MapPin size={12} /> {r.city_label}
                       </p>
                       <div className="flex flex-wrap gap-1 mb-2">
-                        {r.cuisines.slice(0, 2).map(c => (
+                        {(r.cuisines || []).slice(0, 2).map(c => (
                           <span key={c.id} className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full">
                             {c.icon} {c.name}
                           </span>
@@ -186,9 +207,9 @@ export default function RestaurantsPage() {
 
           {/* MAP */}
           <div className="order-2 lg:sticky lg:top-20 lg:self-start h-[500px] lg:h-[calc(100vh-120px)]">
-            {!loading && filtered.length > 0 && (
+            {!loading && sorted.length > 0 && (
               <SplitMapView
-                items={filtered.map((r) => ({
+                items={sorted.map((r) => ({
                   id: r.id,
                   name: r.name,
                   latitude: r.latitude,

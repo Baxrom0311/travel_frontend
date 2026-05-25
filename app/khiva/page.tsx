@@ -93,7 +93,7 @@ export default function KhivaPage() {
             </button>
           </div>
           <NearestPlaces
-            label="Eng yaqin joy"
+            label={t.nearest}
             items={attractions.map((a) => ({
               id: a.id,
               name: a.name,

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Plane, ExternalLink, ArrowRight, Calendar } from 'lucide-react';
 import { skyscannerFlightUrl, kiwiFlightUrl } from '@/lib/external-links';
+import { useI18n } from '@/lib/i18n-context';
 
 const CITIES = [
   { code: 'TAS', name: 'Tashkent', country: 'Uzbekistan' },
@@ -19,9 +20,16 @@ const CITIES = [
 
 export function FlightSearch() {
   const [from, setFrom] = useState('IST');
+  const { language } = useI18n();
   const today = new Date().toISOString().split('T')[0];
   const twoWeeks = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
   const [date, setDate] = useState(twoWeeks);
+
+  const labels = {
+    uz: { title: 'Aviabilet qidirish', airport: 'Urganch (UGC) aeroporti', from: 'Qayerdan', to: 'Qayerga', date: 'Sana', nearest: 'Eng yaqin aeroport', taxi: 'Aeroportdan Xivagacha: 30-40 daqiqa taxi' },
+    en: { title: 'Flight Search', airport: 'Urgench (UGC) Airport', from: 'From', to: 'To', date: 'Date', nearest: 'Nearest airport', taxi: 'Airport to Khiva: 30-40 min taxi' },
+    ru: { title: 'Поиск авиабилетов', airport: 'Аэропорт Ургенч (UGC)', from: 'Откуда', to: 'Куда', date: 'Дата', nearest: 'Ближайший аэропорт', taxi: 'Из аэропорта до Хивы: 30-40 мин такси' },
+  }[language];
 
   const handleSearch = (platform: 'skyscanner' | 'kiwi') => {
     const url = platform === 'skyscanner'
@@ -37,15 +45,15 @@ export function FlightSearch() {
           <Plane className="text-white" size={22} strokeWidth={2.5} />
         </div>
         <div>
-          <h3 className="font-serif text-xl font-bold">Aviabilet qidirish</h3>
-          <p className="text-xs text-muted-foreground">Urganch (UGC) aeroporti</p>
+          <h3 className="font-serif text-xl font-bold">{labels.title}</h3>
+          <p className="text-xs text-muted-foreground">{labels.airport}</p>
         </div>
       </div>
 
       <div className="space-y-3">
         {/* From */}
         <div>
-          <label className="text-xs font-semibold mb-1 block">Qayerdan</label>
+          <label className="text-xs font-semibold mb-1 block">{labels.from}</label>
           <select
             value={from}
             onChange={(e) => setFrom(e.target.value)}
@@ -65,7 +73,7 @@ export function FlightSearch() {
         </div>
 
         <div>
-          <label className="text-xs font-semibold mb-1 block">Qayerga</label>
+          <label className="text-xs font-semibold mb-1 block">{labels.to}</label>
           <div className="h-11 px-3 rounded-xl bg-primary/5 border border-primary/20 flex items-center text-sm font-semibold text-primary">
             🛬 Urgench (UGC) · Uzbekistan
           </div>
@@ -74,7 +82,7 @@ export function FlightSearch() {
         {/* Date */}
         <div>
           <label className="text-xs font-semibold mb-1 block flex items-center gap-1">
-            <Calendar size={12} strokeWidth={2.5} /> Sana
+            <Calendar size={12} strokeWidth={2.5} /> {labels.date}
           </label>
           <input
             type="date"
@@ -104,10 +112,10 @@ export function FlightSearch() {
 
       <div className="mt-4 pt-4 border-t border-border/50">
         <p className="text-[10px] text-muted-foreground flex items-center gap-2">
-          ✈️ <span>Eng yaqin aeroport: <strong>Urgench (UGC)</strong></span>
+          ✈️ <span>{labels.nearest}: <strong>Urgench (UGC)</strong></span>
         </p>
         <p className="text-[10px] text-muted-foreground flex items-center gap-2 mt-1">
-          📍 <span>Aeroportdan Xivagacha: 30-40 daqiqa taxi</span>
+          📍 <span>{labels.taxi}</span>
         </p>
       </div>
     </div>

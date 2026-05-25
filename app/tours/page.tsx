@@ -10,18 +10,21 @@ import { Stagger, StaggerItem, HoverCard } from '@/components/motion';
 import { useI18n } from '@/lib/i18n-context';
 import { getSection } from '@/lib/translations';
 import { getTours } from '@/lib/api-client';
-import { formatPrice } from '@/lib/i18n-helpers';
 import { Tour } from '@/lib/types';
 import { Clock, Users, Mountain, Star, ArrowRight } from 'lucide-react';
+import { useCurrency } from '@/hooks/use-currency';
 
 export default function ToursPage() {
   const { language } = useI18n();
+  const { formatPrice } = useCurrency();
   const [tours, setTours] = useState<Tour[]>([]);
   const [loading, setLoading] = useState(true);
   const [difficulty, setDifficulty] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'default' | 'price_low' | 'price_high' | 'rating'>('default');
 
   const t = getSection('tours', language);
   const tc = getSection('common', language);
+  const ts = getSection('sort', language);
 
   useEffect(() => {
     (async () => {
@@ -31,6 +34,15 @@ export default function ToursPage() {
       setLoading(false);
     })();
   }, [language, difficulty]);
+
+  const sortedTours = [...tours].sort((a, b) => {
+    switch (sortBy) {
+      case 'price_low': return a.price - b.price;
+      case 'price_high': return b.price - a.price;
+      case 'rating': return (b.rating || 0) - (a.rating || 0);
+      default: return 0;
+    }
+  });
 
   return (
     <div className="min-h-screen">
@@ -55,9 +67,19 @@ export default function ToursPage() {
                 difficulty === d ? 'bg-primary text-primary-foreground shadow-lg' : 'glass text-foreground'
               }`}
             >
-              {d === 'all' ? tc.view_all : d === 'easy' ? 'Oson' : d === 'medium' ? "O'rtacha" : 'Qiyin'}
+              {d === 'all' ? tc.view_all : d === 'easy' ? t.easy : d === 'medium' ? t.medium : t.hard}
             </button>
           ))}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+            className="px-4 py-2 rounded-full text-sm bg-white border border-border focus:border-primary outline-none"
+          >
+            <option value="default">{ts.label}: {ts.default}</option>
+            <option value="price_low">{ts.price_low}</option>
+            <option value="price_high">{ts.price_high}</option>
+            <option value="rating">{ts.rating}</option>
+          </select>
         </div>
 
         {loading ? (
@@ -71,7 +93,7 @@ export default function ToursPage() {
           </div>
         ) : (
           <Stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {tours.map((tour) => (
+            {sortedTours.map((tour) => (
               <StaggerItem key={tour.id}>
                 <HoverCard lift={-8}>
                   <div className="glass-card rounded-2xl overflow-hidden group relative">
@@ -111,7 +133,7 @@ export default function ToursPage() {
                         <div className="flex items-end justify-between border-t border-border/50 pt-4">
                           <div>
                         <div className="text-xl font-bold text-primary">{formatPrice(tour.price)}</div>
-                        <div className="text-[10px] text-muted-foreground">/ kishi</div>
+                        <div className="text-[10px] text-muted-foreground">/ {tc.per_person}</div>
                       </div>
                       <span className="text-primary font-semibold text-sm group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
                         {tc.details} <ArrowRight size={14} strokeWidth={2.5} />

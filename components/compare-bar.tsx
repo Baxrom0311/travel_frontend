@@ -8,13 +8,17 @@ import { GitCompare, X, ArrowRight } from 'lucide-react';
 import { useCompare } from '@/hooks/use-compare';
 import { getHotelById } from '@/lib/api-client';
 import { useI18n } from '@/lib/i18n-context';
-import { formatPrice } from '@/lib/i18n-helpers';
+import { getSection } from '@/lib/translations';
 import { useModalScroll } from '@/hooks/use-modal-scroll';
 import { Hotel } from '@/lib/types';
+import { useCurrency } from '@/hooks/use-currency';
 
 export function CompareBar() {
   const { items, count, mounted, remove, clear } = useCompare();
   const { language } = useI18n();
+  const { formatPrice } = useCurrency();
+  const t = getSection('compare', language);
+  const tc = getSection('common', language);
   const [hotels, setHotels] = useState<Record<number, Hotel>>({});
   const [showModal, setShowModal] = useState(false);
   useModalScroll(showModal);
@@ -69,7 +73,7 @@ export function CompareBar() {
               disabled={count < 2}
               className="px-4 h-9 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 inline-flex items-center gap-1"
             >
-              Taqqoslash <ArrowRight size={12} strokeWidth={2.5} />
+              {t.compare_btn} <ArrowRight size={12} strokeWidth={2.5} />
             </button>
             <button
               onClick={clear}
@@ -101,7 +105,7 @@ export function CompareBar() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-6">
-                <h2 className="font-serif text-2xl font-bold">Mehmonxonalarni taqqoslash</h2>
+                <h2 className="font-serif text-2xl font-bold">{t.title}</h2>
                 <button onClick={() => setShowModal(false)} className="glass-button p-2 rounded-full">
                   <X size={18} strokeWidth={2.5} />
                 </button>
@@ -125,28 +129,28 @@ export function CompareBar() {
                       <h3 className="font-serif font-bold text-lg line-clamp-1">{h.name}</h3>
                       <dl className="space-y-2 text-sm">
                         <div className="flex justify-between">
-                          <dt className="text-muted-foreground">Yulduz:</dt>
+                          <dt className="text-muted-foreground">{t.stars}:</dt>
                           <dd className="font-semibold">{'★'.repeat(h.stars)}</dd>
                         </div>
                         <div className="flex justify-between">
-                          <dt className="text-muted-foreground">Reyting:</dt>
+                          <dt className="text-muted-foreground">{t.rating}:</dt>
                           <dd className="font-semibold">⭐ {h.rating}</dd>
                         </div>
                         <div className="flex justify-between">
-                          <dt className="text-muted-foreground">Shahar:</dt>
+                          <dt className="text-muted-foreground">{t.city}:</dt>
                           <dd className="font-semibold">{h.city_label}</dd>
                         </div>
                         <div className="flex justify-between">
-                          <dt className="text-muted-foreground">Narx:</dt>
+                          <dt className="text-muted-foreground">{t.price}:</dt>
                           <dd className="font-bold text-primary">{formatPrice(h.price_per_night)}</dd>
                         </div>
                         <div className="flex justify-between">
-                          <dt className="text-muted-foreground">Qulayliklar:</dt>
-                          <dd className="font-semibold">{h.amenities.length}</dd>
+                          <dt className="text-muted-foreground">{t.amenities}:</dt>
+                          <dd className="font-semibold">{(h.amenities || []).length}</dd>
                         </div>
                       </dl>
                       <div className="flex flex-wrap gap-1 pt-2 border-t border-border/50">
-                        {h.amenities.slice(0, 6).map((a) => (
+                        {(h.amenities || []).slice(0, 6).map((a) => (
                           <span key={a.id} className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full">
                             {a.icon}
                           </span>
@@ -157,7 +161,7 @@ export function CompareBar() {
                         onClick={() => setShowModal(false)}
                         className="block w-full text-center mt-2 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90"
                       >
-                        Batafsil
+                        {t.details}
                       </Link>
                     </div>
                   </div>

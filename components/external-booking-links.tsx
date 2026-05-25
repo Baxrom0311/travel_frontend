@@ -1,6 +1,8 @@
 'use client';
 
 import { ExternalLink } from 'lucide-react';
+import { useI18n } from '@/lib/i18n-context';
+import { getSection } from '@/lib/translations';
 import {
   bookingSearchUrl, airbnbSearchUrl, tripAdvisorSearchUrl,
   expediaSearchUrl, hotelsComSearchUrl, LocationQuery,
@@ -58,6 +60,8 @@ const PLATFORMS = [
 ];
 
 export function ExternalBookingLinks({ name, latitude, longitude, className = '', showAll = false }: Props) {
+  const { language } = useI18n();
+  const te = getSection('external_booking', language);
   const q: LocationQuery = { name, latitude, longitude };
   const platforms = showAll ? PLATFORMS : PLATFORMS.slice(0, 3);
 
@@ -65,8 +69,8 @@ export function ExternalBookingLinks({ name, latitude, longitude, className = ''
     <div className={`glass rounded-2xl p-5 ${className}`}>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="font-semibold text-lg">Narxlarni taqqoslash</h3>
-          <p className="text-xs text-muted-foreground">Boshqa platformalarda ko'ring</p>
+          <h3 className="font-semibold text-lg">{te.compare_prices}</h3>
+          <p className="text-xs text-muted-foreground">{te.view_on_platforms}</p>
         </div>
         <ExternalLink size={16} className="text-muted-foreground" strokeWidth={2.5} />
       </div>
@@ -86,7 +90,7 @@ export function ExternalBookingLinks({ name, latitude, longitude, className = ''
               </div>
               <div>
                 <div className="font-semibold text-sm">{p.name}</div>
-                <div className="text-[10px] text-muted-foreground">Tekshirish →</div>
+                <div className="text-[10px] text-muted-foreground">{te.check}</div>
               </div>
             </div>
             <ExternalLink size={14} className="text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={2.5} />
@@ -95,7 +99,7 @@ export function ExternalBookingLinks({ name, latitude, longitude, className = ''
       </div>
 
       <p className="text-[10px] text-muted-foreground text-center mt-3">
-        💡 Har xil platformalarda narxlar farq qilishi mumkin
+        {te.tip}
       </p>
     </div>
   );

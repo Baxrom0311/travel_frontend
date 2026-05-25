@@ -43,7 +43,7 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Info */}
           <div className="space-y-4">
-            <h2 className="font-serif text-3xl font-bold mb-6">Get in Touch</h2>
+            <h2 className="font-serif text-3xl font-bold mb-6">{t.get_in_touch}</h2>
             <div className="glass rounded-2xl p-5 flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
                 <Mail className="text-primary" size={20} />
@@ -58,7 +58,7 @@ export default function ContactPage() {
                 <Phone className="text-primary" size={20} />
               </div>
               <div>
-                <div className="text-xs text-muted-foreground">Phone</div>
+                <div className="text-xs text-muted-foreground">{t.phone}</div>
                 <div className="font-semibold">+998 61 226 56 56</div>
               </div>
             </div>
@@ -67,7 +67,7 @@ export default function ContactPage() {
                 <MapPin className="text-primary" size={20} />
               </div>
               <div>
-                <div className="text-xs text-muted-foreground">Address</div>
+                <div className="text-xs text-muted-foreground">{t.address}</div>
                 <div className="font-semibold">Xiva, Xorazm viloyati</div>
               </div>
             </div>

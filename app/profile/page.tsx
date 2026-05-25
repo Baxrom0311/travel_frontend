@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n-context';
+import { getSection } from '@/lib/translations';
 import { updateProfile, changePassword } from '@/lib/auth-client';
 import { ProtectedRoute } from '@/components/protected-route';
 import { User as UserIcon, Mail, Phone, Globe, LogOut, Save, Lock, Heart, CheckCircle2, AlertCircle, Camera } from 'lucide-react';
@@ -22,6 +24,8 @@ export default function ProfilePage() {
 function ProfileContent() {
   const router = useRouter();
   const { user, loading, updateUser, logout, isAuthenticated } = useAuth();
+  const { language } = useI18n();
+  const t = getSection('profile', language);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [form, setForm] = useState({
@@ -53,9 +57,9 @@ function ProfileContent() {
     const res = await updateProfile(form as any);
     if (res.success && res.user) {
       updateUser(res.user);
-      setMsg({ type: 'success', text: 'Profil yangilandi!' });
+      setMsg({ type: 'success', text: t.saved });
     } else {
-      setMsg({ type: 'error', text: 'Xatolik yuz berdi' });
+      setMsg({ type: 'error', text: t.error });
     }
     setSaving(false);
     setTimeout(() => setMsg(null), 3000);
@@ -64,15 +68,15 @@ function ProfileContent() {
   const savePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (pwd.new_password !== pwd.new_password2) {
-      setPwdMsg({ type: 'error', text: 'Yangi parollar mos kelmadi' });
+      setPwdMsg({ type: 'error', text: t.password_mismatch });
       return;
     }
     const res = await changePassword(pwd.old_password, pwd.new_password);
     if (res.success) {
-      setPwdMsg({ type: 'success', text: "Parol o'zgartirildi" });
+      setPwdMsg({ type: 'success', text: t.password_changed });
       setPwd({ old_password: '', new_password: '', new_password2: '' });
     } else {
-      setPwdMsg({ type: 'error', text: res.error || 'Xatolik' });
+      setPwdMsg({ type: 'error', text: res.error || t.error });
     }
     setTimeout(() => setPwdMsg(null), 3000);
   };
@@ -122,7 +126,7 @@ function ProfileContent() {
                       const file = e.target.files?.[0];
                       if (!file) return;
                       if (file.size > 5 * 1024 * 1024) {
-                        setMsg({ type: 'error', text: 'Rasm hajmi 5MB dan oshmasligi kerak' });
+                        setMsg({ type: 'error', text: t.avatar_size_error });
                         return;
                       }
                       const formData = new FormData();
@@ -138,12 +142,12 @@ function ProfileContent() {
                         if (res.ok) {
                           const data = await res.json();
                           updateUser(data);
-                          setMsg({ type: 'success', text: 'Avatar yangilandi!' });
+                          setMsg({ type: 'success', text: t.avatar_updated });
                         } else {
-                          setMsg({ type: 'error', text: 'Avatar yuklashda xatolik' });
+                          setMsg({ type: 'error', text: t.avatar_error });
                         }
                       } catch {
-                        setMsg({ type: 'error', text: 'Tarmoq xatoligi' });
+                        setMsg({ type: 'error', text: t.network_error });
                       }
                       setTimeout(() => setMsg(null), 3000);
                     }}
@@ -154,7 +158,7 @@ function ProfileContent() {
               <p className="text-sm text-muted-foreground">{user.email}</p>
               {user.is_verified && (
                 <span className="inline-flex items-center gap-1 text-xs text-green-600 mt-2">
-                  <CheckCircle2 size={12} /> Tasdiqlangan
+                  <CheckCircle2 size={12} /> {t.verified}
                 </span>
               )}
             </div>
@@ -162,13 +166,13 @@ function ProfileContent() {
             <div className="space-y-2">
               <Link href="/favorites" className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-secondary transition-colors text-sm">
                 <Heart size={16} className="text-primary" />
-                Sevimlilar
+                {t.favorites}
               </Link>
               <button
                 onClick={handleLogout}
                 className="w-full flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-red-50 transition-colors text-sm text-red-600"
               >
-                <LogOut size={16} /> Chiqish
+                <LogOut size={16} /> {t.logout}
               </button>
             </div>
           </div>
@@ -177,19 +181,19 @@ function ProfileContent() {
           <div className="lg:col-span-2 space-y-6">
             {/* Profile Info */}
             <div className="glass rounded-2xl p-6">
-              <h2 className="font-serif text-2xl font-bold mb-4">Profil ma'lumotlari</h2>
+              <h2 className="font-serif text-2xl font-bold mb-4">{t.title}</h2>
               <form onSubmit={save} className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <input
                     type="text"
-                    placeholder="Ism"
+                    placeholder={t.first_name}
                     value={form.first_name}
                     onChange={(e) => setForm({ ...form, first_name: e.target.value })}
                     className="h-11 px-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
                   />
                   <input
                     type="text"
-                    placeholder="Familiya"
+                    placeholder={t.last_name}
                     value={form.last_name}
                     onChange={(e) => setForm({ ...form, last_name: e.target.value })}
                     className="h-11 px-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
@@ -197,14 +201,14 @@ function ProfileContent() {
                 </div>
                 <input
                   type="tel"
-                  placeholder="Telefon"
+                  placeholder={t.phone}
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   className="w-full h-11 px-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
                 />
                 <input
                   type="text"
-                  placeholder="Davlat"
+                  placeholder={t.country}
                   value={form.country}
                   onChange={(e) => setForm({ ...form, country: e.target.value })}
                   className="w-full h-11 px-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
@@ -214,13 +218,13 @@ function ProfileContent() {
                   onChange={(e) => setForm({ ...form, language: e.target.value })}
                   className="w-full h-11 px-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
                 >
-                  <option value="uz">O'zbek</option>
+                  <option value="uz">O&apos;zbek</option>
                   <option value="en">English</option>
                   <option value="ru">Русский</option>
                 </select>
                 <textarea
                   rows={3}
-                  placeholder="O'zingiz haqingizda..."
+                  placeholder={t.bio}
                   value={form.bio}
                   onChange={(e) => setForm({ ...form, bio: e.target.value })}
                   className="w-full px-4 py-3 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm resize-none"
@@ -238,19 +242,19 @@ function ProfileContent() {
                   disabled={saving}
                   className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
-                  <Save size={16} /> {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+                  <Save size={16} /> {saving ? t.saving : t.save}
                 </button>
               </form>
             </div>
 
             {/* Change Password */}
             <div className="glass rounded-2xl p-6">
-              <h2 className="font-serif text-2xl font-bold mb-4">Parolni o'zgartirish</h2>
+              <h2 className="font-serif text-2xl font-bold mb-4">{t.change_password}</h2>
               <form onSubmit={savePassword} className="space-y-3">
                 <input
                   type="password"
                   required
-                  placeholder="Eski parol"
+                  placeholder={t.old_password}
                   value={pwd.old_password}
                   onChange={(e) => setPwd({ ...pwd, old_password: e.target.value })}
                   className="w-full h-11 px-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
@@ -259,7 +263,7 @@ function ProfileContent() {
                   type="password"
                   required
                   minLength={8}
-                  placeholder="Yangi parol"
+                  placeholder={t.new_password}
                   value={pwd.new_password}
                   onChange={(e) => setPwd({ ...pwd, new_password: e.target.value })}
                   className="w-full h-11 px-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
@@ -267,7 +271,7 @@ function ProfileContent() {
                 <input
                   type="password"
                   required
-                  placeholder="Yangi parolni takrorlang"
+                  placeholder={t.new_password_confirm}
                   value={pwd.new_password2}
                   onChange={(e) => setPwd({ ...pwd, new_password2: e.target.value })}
                   className="w-full h-11 px-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
@@ -282,7 +286,7 @@ function ProfileContent() {
                   type="submit"
                   className="w-full h-11 rounded-xl bg-secondary text-foreground font-semibold hover:bg-secondary/80 inline-flex items-center justify-center gap-2"
                 >
-                  <Lock size={16} /> Parolni saqlash
+                  <Lock size={16} /> {t.save_password}
                 </button>
               </form>
             </div>

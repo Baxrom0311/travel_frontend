@@ -20,12 +20,14 @@ import { useAuth } from '@/lib/auth-context';
 import { getSection } from '@/lib/translations';
 import { getHomeSummary, getTestimonials, Testimonial as ApiTestimonial } from '@/lib/api-client';
 import { FALLBACK_IMAGES } from '@/lib/constants';
-import { formatPrice } from '@/lib/i18n-helpers';
 import { Attraction, Hotel, Event, News, Restaurant, Tour, StatsData } from '@/lib/types';
 import { Landmark, BedDouble, Bus, Calendar, Utensils, Mountain, Newspaper, MapPin, Star, ArrowRight, Clock, Users } from 'lucide-react';
+import { useCurrency } from '@/hooks/use-currency';
+import { RecentlyViewed } from '@/components/recently-viewed';
 
 export default function Home() {
   const { language } = useI18n();
+  const { formatPrice } = useCurrency();
   const { user, isAuthenticated } = useAuth();
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [attractions, setAttractions] = useState<Attraction[]>([]);
@@ -228,7 +230,7 @@ export default function Home() {
           <div className="flex items-end justify-between mb-10">
             <div>
               <h2 className="font-serif text-4xl md:text-5xl font-bold mb-2">{t.featured_title}</h2>
-              <p className="text-muted-foreground">UNESCO jahon merosi</p>
+              <p className="text-muted-foreground">{t.featured_subtitle}</p>
             </div>
             <Link href="/khiva" className="hidden sm:flex items-center gap-2 text-primary font-semibold hover:gap-3 transition-all">
               {tc.view_all} <ArrowRight size={18} />
@@ -546,6 +548,9 @@ export default function Home() {
 
       {/* ============ TESTIMONIALS ============ */}
       <TestimonialsCarousel testimonials={testimonials} />
+
+      {/* ============ RECENTLY VIEWED ============ */}
+      <RecentlyViewed />
 
       <Footer />
     </div>

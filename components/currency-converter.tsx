@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowLeftRight, DollarSign, Euro, RefreshCw } from 'lucide-react';
+import { ArrowLeftRight, DollarSign, RefreshCw } from 'lucide-react';
+import { useI18n } from '@/lib/i18n-context';
+import { getSection } from '@/lib/translations';
 
 interface Rates {
   USD: number; // how many UZS in 1 USD
@@ -33,6 +35,8 @@ export function CurrencyConverter() {
   const [from, setFrom] = useState<Currency>('USD');
   const [to, setTo] = useState<Currency>('UZS');
   const [loading, setLoading] = useState(true);
+  const { language } = useI18n();
+  const t = getSection('currency_converter', language);
 
   useEffect(() => {
     fetchRates();
@@ -106,10 +110,10 @@ export function CurrencyConverter() {
         <div>
           <h3 className="font-semibold flex items-center gap-2">
             <DollarSign size={16} className="text-primary" strokeWidth={2.5} />
-            Valyuta kursi
+            {t.title}
           </h3>
           <p className="text-[10px] text-muted-foreground">
-            {loading ? 'Yangilanmoqda...' : rates.updated_at ? `Yangilangan: ${rates.updated_at}` : 'Taxminiy kurs'}
+            {loading ? t.updating : rates.updated_at ? `${t.updated}: ${rates.updated_at}` : t.approximate}
           </p>
         </div>
         <button
@@ -125,7 +129,7 @@ export function CurrencyConverter() {
       {/* From */}
       <div className="mb-2">
         <label className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1 block">
-          Qayerdan
+          {t.from}
         </label>
         <div className="flex gap-2">
           <input
@@ -160,7 +164,7 @@ export function CurrencyConverter() {
       {/* To */}
       <div className="mb-3">
         <label className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1 block">
-          Qayerga
+          {t.to}
         </label>
         <div className="flex gap-2">
           <div className="flex-1 h-11 px-3 rounded-xl bg-primary/5 border border-primary/20 text-sm font-bold text-primary flex items-center truncate">

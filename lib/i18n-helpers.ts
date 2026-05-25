@@ -15,18 +15,20 @@ export function getLocalized<T extends Record<string, any>>(
 }
 
 /**
- * Narxni chiroyli formatlash (UZS yoki USD)
+ * Narxni chiroyli formatlash (UZS yoki USD).
+ * Legacy helper — yangi kodda <PriceDisplay> yoki useCurrency().formatPrice ishlatish tavsiya etiladi.
  */
 export function formatPrice(price: number, currency = 'UZS'): string {
-  if (!price) return '—';
+  if (price == null) return '—';
   if (currency === 'UZS') {
-    const formatted = Math.round(price)
-      .toString()
-      .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return `${formatted} so'm`;
+    return `${Math.round(price).toLocaleString('uz-UZ')} so'm`;
+  }
+  if (currency === 'RUB') {
+    return `${Math.round(price).toLocaleString('ru-RU')} ₽`;
   }
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency,
+    maximumFractionDigits: 0,
   }).format(price);
 }

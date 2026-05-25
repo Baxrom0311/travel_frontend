@@ -9,9 +9,10 @@ import { Footer } from '@/components/footer';
 import { useI18n } from '@/lib/i18n-context';
 import { getSection } from '@/lib/translations';
 import { getHotelById, getRelatedHotels } from '@/lib/api-client';
-import { formatPrice } from '@/lib/i18n-helpers';
 import { Hotel } from '@/lib/types';
 import { MapPin, Star, ArrowLeft, ArrowRight, Navigation, X } from 'lucide-react';
+import { useCurrency } from '@/hooks/use-currency';
+import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
 import { FALLBACK_IMAGES } from '@/lib/constants';
 import { FavoriteButton } from '@/components/favorite-button';
 import { ReviewsSection } from '@/components/reviews-section';
@@ -33,6 +34,8 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
   const { id } = use(params);
   const router = useRouter();
   const { language } = useI18n();
+  const { formatPrice } = useCurrency();
+  const { add: addRecentlyViewed } = useRecentlyViewed();
   const [hotel, setHotel] = useState<Hotel | null>(null);
   const [related, setRelated] = useState<Hotel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,6 +48,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
 
   const t = getSection('accommodation', language);
   const tc = getSection('common', language);
+  const td = getSection('detail', language);
 
   useEffect(() => {
     (async () => {
@@ -58,6 +62,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
       if (!h) { router.push('/accommodation'); return; }
       setHotel(h);
       setRelated(rel);
+      addRecentlyViewed({ id: h.id, type: 'hotel', name: h.name, image: h.cover_image || undefined, href: `/accommodation/${h.id}` });
       setLoading(false);
     })();
   }, [id, language, router]);
@@ -149,11 +154,11 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
             </div>
 
             {/* Amenities */}
-            {hotel.amenities.length > 0 && (
+            {(hotel.amenities || []).length > 0 && (
               <div className="glass rounded-2xl p-6">
                 <h2 className="font-serif text-2xl font-bold mb-4">{t.amenities}</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {hotel.amenities.map((a) => (
+                  {(hotel.amenities || []).map((a) => (
                     <div key={a.id} className="flex items-center gap-2 p-3 bg-secondary/50 rounded-lg">
                       <span className="text-xl">{a.icon}</span>
                       <span className="text-sm font-medium">{a.name}</span>
@@ -177,7 +182,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
                 onClick={() => setBookingOpen(true)}
                 className="w-full h-12 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold hover:opacity-90 transition-all inline-flex items-center justify-center gap-2 shadow-lg shadow-primary/30 mb-4"
               >
-                🏨 Band qilish
+                {td.book_btn}
               </button>
               <div className="space-y-3 text-sm border-t border-border/50 pt-4">
                 <div className="flex items-center gap-3">
@@ -196,7 +201,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
                 }}
                 className="mt-6 w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
               >
-                <Navigation size={16} strokeWidth={2.5} /> Yo'nalish ko'rsatish
+                <Navigation size={16} strokeWidth={2.5} /> {td.route}
               </button>
               {hotel.google_maps_url && (
                 <a
@@ -283,7 +288,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h2 className="font-serif text-xl font-bold">{hotel.name}</h2>
-                <p className="text-xs text-muted-foreground">Yo'nalish xaritasi</p>
+                <p className="text-xs text-muted-foreground">{td.route_map}</p>
               </div>
               <button
                 onClick={() => setRouteOpen(false)}
@@ -298,7 +303,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center">
                     <div className="w-12 h-12 mx-auto mb-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-                    <p className="text-sm text-muted-foreground">Joylashuvingiz aniqlanmoqda...</p>
+                    <p className="text-sm text-muted-foreground">{td.location_loading}</p>
                   </div>
                 </div>
               )}
@@ -306,12 +311,12 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
                 <div className="absolute inset-0 flex items-center justify-center p-4">
                   <div className="text-center max-w-md glass rounded-xl p-6">
                     <MapPin size={32} className="text-red-500 mx-auto mb-3" strokeWidth={2.5} />
-                    <h3 className="font-semibold mb-2">Joylashuv ruxsati kerak</h3>
+                    <h3 className="font-semibold mb-2">{td.location_denied_title}</h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Yo'nalish ko'rsatish uchun brauzer'da joylashuvni yoqing
+                      {td.location_denied_msg}
                     </p>
                     <button onClick={() => requestGeo()} className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold">
-                      Qayta urinish
+                      {td.retry}
                     </button>
                   </div>
                 </div>

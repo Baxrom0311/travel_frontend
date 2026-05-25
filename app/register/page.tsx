@@ -6,11 +6,15 @@ import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n-context';
+import { getSection } from '@/lib/translations';
 import { Mail, Lock, User as UserIcon, UserPlus, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export default function RegisterPage() {
   const router = useRouter();
   const { register, login } = useAuth();
+  const { language } = useI18n();
+  const t = getSection('auth', language);
 
   const [form, setForm] = useState({
     email: '',
@@ -29,7 +33,6 @@ export default function RegisterPage() {
 
     const res = await register(form);
     if (res.success) {
-      // Auto-login
       const loginRes = await login({ email: form.email, password: form.password });
       if (loginRes.success) {
         setSuccess(true);
@@ -58,22 +61,22 @@ export default function RegisterPage() {
             <div className="inline-flex w-16 h-16 rounded-2xl bg-primary items-center justify-center mb-4">
               <UserPlus className="text-white" size={28} />
             </div>
-            <h1 className="font-serif text-3xl font-bold mb-2">Ro'yxatdan o'tish</h1>
-            <p className="text-sm text-muted-foreground">Yangi hisob yarating</p>
+            <h1 className="font-serif text-3xl font-bold mb-2">{t.register_title}</h1>
+            <p className="text-sm text-muted-foreground">{t.register_subtitle}</p>
           </div>
 
           {success ? (
             <div className="p-4 bg-green-50 text-green-700 rounded-xl flex items-center gap-2">
               <CheckCircle2 size={20} />
               <div>
-                <div className="font-semibold">Tabriklaymiz!</div>
-                <div className="text-sm">Ro'yxatdan o'tdingiz va tizimga kirdingiz.</div>
+                <div className="font-semibold">{t.register_success_title}</div>
+                <div className="text-sm">{t.register_success_msg}</div>
               </div>
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
               <div>
-                <label className="text-sm font-medium mb-2 block">Ism</label>
+                <label className="text-sm font-medium mb-2 block">{t.name}</label>
                 <div className="relative">
                   <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
                   <input
@@ -81,13 +84,13 @@ export default function RegisterPage() {
                     value={form.first_name}
                     onChange={(e) => setForm({ ...form, first_name: e.target.value })}
                     className="w-full h-12 pl-10 pr-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
-                    placeholder="Ismingiz"
+                    placeholder={t.name_placeholder}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-sm font-medium mb-2 block">Email</label>
+                <label className="text-sm font-medium mb-2 block">{t.email}</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
                   <input
@@ -103,7 +106,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className="text-sm font-medium mb-2 block">Parol</label>
+                <label className="text-sm font-medium mb-2 block">{t.password}</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
                   <input
@@ -113,14 +116,14 @@ export default function RegisterPage() {
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                     className="w-full h-12 pl-10 pr-4 rounded-xl bg-white border border-border focus:border-primary outline-none text-sm"
-                    placeholder="Kamida 8 ta belgi"
+                    placeholder={t.password_min}
                   />
                 </div>
                 {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password}</p>}
               </div>
 
               <div>
-                <label className="text-sm font-medium mb-2 block">Parolni takrorlang</label>
+                <label className="text-sm font-medium mb-2 block">{t.password_confirm}</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
                   <input
@@ -144,15 +147,15 @@ export default function RegisterPage() {
                 disabled={loading}
                 className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
-                <UserPlus size={16} /> {loading ? "Ro'yxatdan o'tmoqda..." : "Ro'yxatdan o'tish"}
+                <UserPlus size={16} /> {loading ? t.register_loading : t.register_btn}
               </button>
             </form>
           )}
 
           <div className="mt-6 text-center text-sm">
-            <span className="text-muted-foreground">Hisobingiz bormi? </span>
+            <span className="text-muted-foreground">{t.has_account} </span>
             <Link href="/login" className="text-primary font-semibold hover:underline">
-              Kirish
+              {t.login_btn}
             </Link>
           </div>
         </div>
